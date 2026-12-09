@@ -13,6 +13,11 @@
  * corregido de Katz, anion gap, osmolalidad efectiva, severidad ADA) son de
  * referencia y DEBEN ser validados por el mantenedor contra el protocolo local
  * antes de publicar. No asumir que son correctos.
+ *
+ * Estados de cada salida (auditoría 2026-12-09, hallazgo 21): "Falta: …" si un
+ * dato no está o no es válido, "No cumple criterio" si están los datos y
+ * ninguno cumple, o el valor. Un dato sin ingresar nunca cuenta como normal.
+ * La severidad exige pH Y bicarbonato. Fórmulas y cortes: dka-logic.js.
  */
 import './calculator.css';
 ---
@@ -42,10 +47,10 @@ import './calculator.css';
 	</form>
 
 	<dl class="calc-out">
-		<div><dt>Sodio corregido</dt><dd data-o="naCorr">—</dd></div>
-		<div><dt>Anion gap</dt><dd data-o="ag">—</dd></div>
-		<div><dt>Osmolalidad efectiva</dt><dd data-o="osm">—</dd></div>
-		<div><dt>Severidad (ADA)</dt><dd data-o="sev">—</dd></div>
+		<div><dt>Sodio corregido</dt><dd data-o="naCorr" data-state="missing">—</dd></div>
+		<div><dt>Anion gap</dt><dd data-o="ag" data-state="missing">—</dd></div>
+		<div><dt>Osmolalidad efectiva</dt><dd data-o="osm" data-state="missing">—</dd></div>
+		<div><dt>Severidad (ADA)</dt><dd data-o="sev" data-state="missing">—</dd></div>
 	</dl>
 
 	<p class="calc-note">
@@ -56,68 +61,50 @@ import './calculator.css';
 
 <script>
 	// Lógica cliente. Se cablea cada instancia de DKA en la página por separado.
+	// Las fórmulas viven en dka-logic.js (probadas con `npm test`); aquí solo se
+	// leen los campos y se pinta cada salida en uno de sus tres estados:
+	// falta un dato · no cumple criterio · valor.
+	import { leerDato, textoFalta, TEXTO_SIN_CRITERIO } from './datos.js';
+	import { calcularDka } from './dka-logic.js';
+
 	function initDka(root: HTMLElement) {
 		const field = (n: string) =>
 			root.querySelector<HTMLInputElement>(`[data-f="${n}"]`);
 		const out = (n: string) =>
 			root.querySelector<HTMLElement>(`[data-o="${n}"]`);
-
-		const num = (el: HTMLInputElement | null) => {
-			const v = el ? parseFloat(el.value) : NaN;
-			return Number.isFinite(v) ? v : null;
-		};
+		const leer = (n: string) => leerDato(field(n)?.value);
 		const fmt = (v: number, d = 1) =>
 			v.toLocaleString('es', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-		function recompute() {
-			const glucosa = num(field('glucosa'));
-			const ph = num(field('ph'));
-			const hco3 = num(field('hco3'));
-			const na = num(field('na'));
-			const cl = num(field('cl'));
-
-			// Sodio corregido (Katz): Na + 1.6 * ((glucosa - 100) / 100)
-			const naCorrEl = out('naCorr');
-			if (naCorrEl)
-				naCorrEl.textContent =
-					na !== null && glucosa !== null
-						? `${fmt(na + 1.6 * ((glucosa - 100) / 100))} mEq/L`
-						: '—';
-
-			// Anion gap: Na - (Cl + HCO3)
-			const agEl = out('ag');
-			if (agEl)
-				agEl.textContent =
-					na !== null && cl !== null && hco3 !== null
-						? `${fmt(na - (cl + hco3))} mEq/L`
-						: '—';
-
-			// Osmolalidad efectiva: 2*Na + glucosa/18
-			const osmEl = out('osm');
-			if (osmEl)
-				osmEl.textContent =
-					na !== null && glucosa !== null
-						? `${fmt(2 * na + glucosa / 18)} mOsm/kg`
-						: '—';
-
-			// Severidad DKA (ADA), por pH y HCO3. Se toma la categoría más grave
-			// entre ambos criterios cuando difieren.
-			const sevEl = out('sev');
-			if (sevEl) {
-				let sev: string | null = null;
-				const rank = { leve: 1, moderada: 2, grave: 3 } as const;
-				const level = { leve: 'low', moderada: 'mid', grave: 'high' } as const;
-				const byPh =
-					ph === null ? null : ph < 7.0 ? 'grave' : ph < 7.25 ? 'moderada' : ph <= 7.3 ? 'leve' : null;
-				const byHco3 =
-					hco3 === null ? null : hco3 < 10 ? 'grave' : hco3 < 15 ? 'moderada' : hco3 <= 18 ? 'leve' : null;
-				for (const c of [byPh, byHco3]) {
-					if (c && (!sev || rank[c as keyof typeof rank] > rank[sev as keyof typeof rank])) sev = c;
-				}
-				sevEl.textContent = sev ? sev[0].toUpperCase() + sev.slice(1) : '—';
-				if (sev) sevEl.setAttribute('data-level', level[sev as keyof typeof level]);
-				else sevEl.removeAttribute('data-level');
+		function pintar(nombre: string, salida: any, texto: (s: any) => string) {
+			const el = out(nombre);
+			if (!el) return;
+			el.removeAttribute('data-level');
+			if (salida.estado === 'valor') {
+				el.textContent = texto(salida);
+				el.setAttribute('data-state', 'value');
+				if (salida.nivel) el.setAttribute('data-level', salida.nivel);
+			} else if (salida.estado === 'sin_criterio') {
+				el.textContent = TEXTO_SIN_CRITERIO;
+				el.setAttribute('data-state', 'none');
+			} else {
+				el.textContent = textoFalta(salida);
+				el.setAttribute('data-state', 'missing');
 			}
+		}
+
+		function recompute() {
+			const r = calcularDka({
+				glucosa: leer('glucosa'),
+				ph: leer('ph'),
+				hco3: leer('hco3'),
+				na: leer('na'),
+				cl: leer('cl'),
+			});
+			pintar('naCorr', r.naCorr, (s) => `${fmt(s.valor)} mEq/L`);
+			pintar('ag', r.ag, (s) => `${fmt(s.valor)} mEq/L`);
+			pintar('osm', r.osm, (s) => `${fmt(s.valor)} mOsm/kg`);
+			pintar('sev', r.sev, (s) => s.categoria[0].toUpperCase() + s.categoria.slice(1));
 		}
 
 		root.addEventListener('input', recompute);

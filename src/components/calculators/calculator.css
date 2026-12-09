@@ -58,6 +58,15 @@
 	font-size: var(--sl-text-lg);
 	font-weight: 600;
 }
+/* Estados sin resultado: "Falta: …" (missing) y "No cumple criterio" (none).
+   Se ven distintos de un valor para que nadie los lea como un resultado. */
+.calc-out dd[data-state='missing'],
+.calc-out dd[data-state='none'] {
+	font-size: var(--sl-text-sm);
+	font-weight: 400;
+	color: var(--sl-color-gray-3);
+}
+.calc-out dd[data-state='missing'] { font-style: italic; }
 .calc-out dd[data-level='high'] { color: var(--sl-color-red-high); }
 .calc-out dd[data-level='mid'] { color: var(--sl-color-orange-high); }
 .calc-out dd[data-level='low'] { color: var(--sl-color-green-high); }
