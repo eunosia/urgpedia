@@ -19,6 +19,10 @@ rama `main` en cada build (sin submódulo, sin rama `published`).
 
 - El **merge de un PR** en el repo de contenido (acto del mantenedor, compuerta
   de revisión clínica) **es el acto de publicar**.
+  Hoy esa compuerta es una convención, no un control: la rama `main` del repo
+  de contenido no tiene protección (comprobado el 2026-12-09), así que un push
+  directo también publica. Lo único que detiene un deploy es la validación
+  automática del contenido (`validate.yml` y `deploy-site.yml`, en ese repo).
 - El contenido sincronizado está en `.gitignore`; solo se versiona el andamiaje
   (portada `index.mdx`, índice por tema `temas.mdx` y los `.gitkeep` de cada
   sección).
@@ -31,6 +35,7 @@ rama `main` en cada build (sin submódulo, sin rama `published`).
 npm install            # dependencias del sitio
 npm run content:sync   # trae los protocolos desde el repo de contenido
 npm run dev            # servidor de desarrollo en http://localhost:4321
+npm test               # pruebas de la lógica de las calculadoras (solo Node)
 ```
 
 Vista de producción:
@@ -59,20 +64,24 @@ urgpedia/
 │                                 #   (este último en .gitignore)
 ├── scripts/
 │   ├── content-sync.sh           # Fetch del contenido en build/local
+│   ├── mirror-content.mjs        # Copia el contenido a src/content/docs/
 │   └── normalize-content.mjs     # Normaliza frontmatter Wiki.js → Starlight
+├── tests/                        # Pruebas de la lógica de las calculadoras (npm test)
 ├── MIGRATION.md                  # Inventario y patrón de portado desde Wiki.js
 └── docs/
-    ├── DEPLOYMENT-STARLIGHT.md   # Guía de despliegue (Cloudflare Pages + Access)
+    ├── DEPLOYMENT-STARLIGHT.md   # Guía de despliegue (Cloudflare Workers + Access)
     ├── auth-plan.md              # Autenticación de lectores (Cloudflare Access)
-    ├── hosting-plan.md           # Hosting (Cloudflare Pages + Access)
+    ├── hosting-plan.md           # Plan de hosting de fondo (anterior al despliegue como Worker)
     └── keystatic-opcional.md     # Editor visual opcional (a futuro)
 ```
 
 ## Despliegue
 
-El sitio se sirve como estático tras autenticación (Cloudflare Pages +
-Cloudflare Access). Guía paso a paso en
-[`docs/DEPLOYMENT-STARLIGHT.md`](docs/DEPLOYMENT-STARLIGHT.md).
+El sitio se despliega como assets estáticos en un Cloudflare Worker
+(`wrangler.jsonc`), pensado para quedar detrás de Cloudflare Access. Guía paso
+a paso en [`docs/DEPLOYMENT-STARLIGHT.md`](docs/DEPLOYMENT-STARLIGHT.md). En su
+lista de verificación, el dominio propio y el login por Access siguen sin
+marcar: el estado real del despliegue lo confirma el dueño.
 
 ## Branding
 
