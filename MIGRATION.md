@@ -192,8 +192,9 @@ adaptación ocurre **en el momento del sync**, no en el repo de contenido.
 
 `scripts/content-sync.sh` hace, después del `rsync`:
 
-1. **Excluye meta del repo de contenido**: `README.md`, `intro-test.md`,
-   `*.html`, `docs/`, `scripts/`, `.github/`, `CODEOWNERS` (no son protocolos).
+1. **Excluye meta del repo de contenido**: `README.md`, `CLAUDE.md`,
+   `AGENTS.md`, `intro-test.md`, `*.html`, `docs/`, `scripts/`, `.github/`,
+   `.claude/`, `CODEOWNERS` (no son protocolos).
 2. **Normaliza el frontmatter** con `scripts/normalize-content.mjs` (idempotente):
    - `tags: "a, b, c"` (string Wiki.js) → `tags: [a, b, c]` (array Starlight).
      Vacío → se omite.

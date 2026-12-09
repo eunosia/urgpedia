@@ -11,8 +11,9 @@
  *     andamiaje versionado del sitio (index.mdx, temas.mdx, los .gitkeep y el
  *     árbol blog/).
  *  2. COPY: copia desde SRC todo salvo la meta del repo de contenido (.git,
- *     README.md, intro-test.md, *.html, docs/, scripts/, .github/, CODEOWNERS)
- *     y los nombres de andamiaje (index.mdx, temas.mdx, .gitkeep, blog/).
+ *     README.md, CLAUDE.md, AGENTS.md, intro-test.md, *.html, docs/, scripts/,
+ *     .github/, .claude/, CODEOWNERS) y los nombres de andamiaje (index.mdx,
+ *     temas.mdx, .gitkeep, blog/).
  *
  * La normalización del frontmatter la hace después scripts/normalize-content.mjs.
  *
@@ -34,6 +35,10 @@ if (!SRC || !DEST) {
 const SKIP_NAMES = new Set([
 	'.git',
 	'README.md',
+	// Reglas para sesiones de IA: son meta del repo, nunca una página del manual.
+	'CLAUDE.md',
+	'AGENTS.md',
+	'.claude',
 	'intro-test.md',
 	'CODEOWNERS',
 	'docs',
