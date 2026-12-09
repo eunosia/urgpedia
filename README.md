@@ -65,8 +65,7 @@ urgpedia/
     ├── DEPLOYMENT-STARLIGHT.md   # Guía de despliegue (Cloudflare Pages + Access)
     ├── auth-plan.md              # Autenticación de lectores (Cloudflare Access)
     ├── hosting-plan.md           # Hosting (Cloudflare Pages + Access)
-    ├── keystatic-opcional.md     # Editor visual opcional (a futuro)
-    └── examples/                 # Workflow de deploy-hook para el repo de contenido
+    └── keystatic-opcional.md     # Editor visual opcional (a futuro)
 ```
 
 ## Despliegue

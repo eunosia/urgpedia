@@ -243,8 +243,8 @@ Hay dos caminos para las calculadoras, y **conviven**:
 - **Despliegue** — pendiente (requiere servicios externos, fuera de esta rama):
   hosting (Cloudflare Pages), auth (Cloudflare Access) y CI cross-repo. Checklist
   paso a paso en `docs/DEPLOYMENT-STARLIGHT.md`; fondo en `docs/hosting-plan.md` y
-  `docs/auth-plan.md`. Workflow de deploy-hook de ejemplo en
-  `docs/examples/content-repo-deploy.yml`.
+  `docs/auth-plan.md`. El workflow de deploy-hook vive en el repo de contenido
+  (`.github/workflows/deploy-site.yml`, condicionado a la validación).
 - **Calculadoras nativas en cola**: definir fórmulas y validación clínica de
   SCA, ACV y TEP (DKA y shock séptico ya tienen componente piloto).
 

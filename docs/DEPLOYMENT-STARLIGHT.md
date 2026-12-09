@@ -120,15 +120,16 @@ Hooks** (GA desde abril 2026): una URL que, al recibir un `POST`, lanza un build
    cualquiera con ella puede disparar builds).
 2. **Guardar el secret** en el repo **de contenido**: Settings → Secrets and
    variables → Actions → `CF_DEPLOY_HOOK` = la URL.
-3. **Añadir el workflow** de ejemplo
-   [`docs/examples/content-repo-deploy.yml`](examples/content-repo-deploy.yml)
-   al repo de contenido en `.github/workflows/deploy-site.yml`. En cada `push` a
-   `main` hace `POST` al hook y reconstruye el sitio (que trae el contenido
-   fresco por `content:sync`).
+3. **El workflow ya existe** en el repo de contenido:
+   `.github/workflows/deploy-site.yml`. Desde el 2026-07-05 no dispara en cada
+   `push`: espera a que termine `Validar contenido URGpedia` (`validate.yml`) y
+   solo hace `POST` al hook si esa validación pasó. Reconstruye el sitio, que
+   trae el contenido fresco por `content:sync`.
 
-> El workflow **vive en el repo de contenido**, no en este. Aquí se entrega como
-> ejemplo para pegar/PR-ear allá. Workers Builds **deduplica** disparos en
-> ráfaga y limita a 10 builds/min por Worker.
+> El workflow **vive en el repo de contenido**, no en este. El ejemplo que
+> había aquí (`docs/examples/content-repo-deploy.yml`) era su primera versión,
+> sin la condición de validación, y se quitó para que nadie lo copie. Workers
+> Builds **deduplica** disparos en ráfaga y limita a 10 builds/min por Worker.
 
 ---
 
