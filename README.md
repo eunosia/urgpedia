@@ -18,11 +18,9 @@ contenido `urgpedia-caspm-content` (privado) y se **trae por fetch** desde su
 rama `main` en cada build (sin submódulo, sin rama `published`).
 
 - El **merge de un PR** en el repo de contenido (acto del mantenedor, compuerta
-  de revisión clínica) **es el acto de publicar**.
-  Hoy esa compuerta es una convención, no un control: la rama `main` del repo
-  de contenido no tiene protección (comprobado el 2026-12-09), así que un push
-  directo también publica. Lo único que detiene un deploy es la validación
-  automática del contenido (`validate.yml` y `deploy-site.yml`, en ese repo).
+  de revisión clínica) **es el acto de publicar**. Antes de cada deploy corre
+  la validación automática del contenido (`validate.yml` y `deploy-site.yml`,
+  en ese repo).
 - El contenido sincronizado está en `.gitignore`; solo se versiona el andamiaje
   (portada `index.mdx`, índice por tema `temas.mdx` y los `.gitkeep` de cada
   sección).
