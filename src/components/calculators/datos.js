@@ -15,9 +15,13 @@
 /**
  * Lee el texto de un campo numérico.
  * Vacío → 'vacio'. Texto que no es un número, o un número negativo → 'no_valido'.
- * Con `mayorQueCero`, el cero tampoco es válido (por ejemplo, el peso).
- * Esto solo descarta lo imposible: NO es un límite clínico. Los límites de
- * entrada con sentido clínico necesitan una fuente citada y aún no existen.
+ * Con `mayorQueCero`, el cero tampoco es válido. Hoy solo el peso de sepsis lo
+ * usa.
+ * Esto descarta solo una parte de lo imposible y NO es un límite clínico: sin
+ * `mayorQueCero` el cero se acepta, así que un pH, un sodio, un bicarbonato o
+ * una glucosa de 0 se calculan (con el bicarbonato ingresado, un pH de 0 sale
+ * "Grave"). Tampoco hay tope superior. Los límites de entrada necesitan una fuente citada y aún no
+ * existen: decidirlos es del dueño.
  *
  * @param {string | null | undefined} texto
  * @param {{ mayorQueCero?: boolean }} [opciones]
