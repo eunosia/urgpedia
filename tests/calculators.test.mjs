@@ -6,7 +6,10 @@
  * Qué fijan (auditoría 2026-12-09, hallazgo 21):
  *  - un dato sin ingresar no produce resultado y se nombra;
  *  - "falta un dato", "no cumple criterio" y "valor" son estados distintos;
- *  - las fórmulas dan lo mismo que antes de separar la lógica del componente.
+ *  - las fórmulas dan lo mismo que antes de separar la lógica del componente,
+ *    salvo dos decisiones del dueño del 2026-12-11: sodio corregido con 2,4 por
+ *    100 mg/dL (Hillier 1999) y qSOFA en dos categorías (Singer 2016; Seymour
+ *    2016).
  * No validan ningún corte clínico: esa validación sigue pendiente del dueño.
  * Los valores de entrada son arbitrarios, elegidos para caer a cada lado de
  * los cortes que el código ya tenía.
@@ -71,12 +74,20 @@ test('DKA: la severidad es la más grave de los dos criterios (como antes)', () 
 	assert.deepEqual(dka({ ph: '7.4', hco3: '9' }).sev, { estado: 'valor', categoria: 'grave', nivel: 'high' });
 });
 
-test('DKA: las fórmulas no cambiaron', () => {
+test('DKA: anion gap y osmolalidad no cambiaron', () => {
 	const r = dka({ na: '140', glucosa: '100', cl: '100', hco3: '24' });
-	assert.equal(r.naCorr.valor, 140); // 140 + 1.6 * ((100 - 100) / 100)
 	assert.equal(r.ag.valor, 16); // 140 - (100 + 24)
 	assert.equal(dka({ na: '140', glucosa: '180' }).osm.valor, 290); // 2*140 + 180/18
-	assert.equal(dka({ na: '130', glucosa: '600' }).naCorr.valor, 130 + 1.6 * 5);
+});
+
+test('DKA: sodio corregido con 2,4 mEq/L por cada 100 mg/dL (Hillier 1999)', () => {
+	assert.equal(dka({ na: '140', glucosa: '100' }).naCorr.valor, 140); // 140 + 2.4 * 0
+	assert.equal(dka({ na: '130', glucosa: '600' }).naCorr.valor, 142); // 130 + 2.4 * 5
+	// Igual al 0,024 por mg/dL de calculadoras/glicemia.md del contenido.
+	for (const [na, glucosa] of [[128, 350], [135, 1000], [140, 240]]) {
+		const v = dka({ na: String(na), glucosa: String(glucosa) }).naCorr.valor;
+		assert.ok(Math.abs(v - (na + 0.024 * (glucosa - 100))) < 1e-9, `${na}, ${glucosa}: ${v}`);
+	}
 });
 
 test('DKA: un valor negativo no se calcula y se nombra', () => {
@@ -103,6 +114,20 @@ test('sepsis: el puntaje qSOFA suma los tres criterios (como antes)', () => {
 	assert.equal(sepsis({ fr: '22', pas: '100', mental: '1' }).qsofa.valor, 3);
 	assert.equal(sepsis({ fr: '21', pas: '101', mental: '0' }).qsofa.valor, 0);
 	assert.equal(sepsis({ fr: '30', pas: '130', mental: '0' }).qsofa.valor, 1);
+});
+
+test('sepsis: qSOFA tiene dos categorías, negativo 0-1 y positivo 2-3 (Singer 2016)', () => {
+	const negativo = (valor) => ({ estado: 'valor', valor, categoria: 'negativo' });
+	const positivo = (valor) => ({ estado: 'valor', valor, categoria: 'positivo', nivel: 'high' });
+	assert.deepEqual(sepsis({ fr: '21', pas: '101', mental: '0' }).qsofa, negativo(0));
+	// Antes, 1 punto salía "intermedio" (nivel 'mid'); ya no existe esa categoría.
+	assert.deepEqual(sepsis({ fr: '22', pas: '101', mental: '0' }).qsofa, negativo(1));
+	assert.deepEqual(sepsis({ fr: '21', pas: '100', mental: '0' }).qsofa, negativo(1));
+	assert.deepEqual(sepsis({ fr: '21', pas: '101', mental: '1' }).qsofa, negativo(1));
+	assert.deepEqual(sepsis({ fr: '22', pas: '100', mental: '0' }).qsofa, positivo(2));
+	assert.deepEqual(sepsis({ fr: '22', pas: '101', mental: '1' }).qsofa, positivo(2));
+	assert.deepEqual(sepsis({ fr: '21', pas: '100', mental: '1' }).qsofa, positivo(2));
+	assert.deepEqual(sepsis({ fr: '22', pas: '100', mental: '1' }).qsofa, positivo(3));
 });
 
 test('sepsis: PAM y bolo dan lo mismo que antes; peso cero o negativo no es válido', () => {

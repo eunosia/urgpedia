@@ -4,10 +4,14 @@
  *
  * ⚠️ PILOTO — VALIDACIÓN CLÍNICA PENDIENTE. Las fórmulas y los cortes de este
  * archivo se movieron SIN CAMBIOS desde DkaCalculator.astro (auditoría
- * 2026-12-09, hallazgo 21). Ninguno tiene una fuente leída y citada:
- *  - Sodio corregido con factor 1,6 por cada 100 mg/dL ("Katz"). El contenido
- *    (calculadoras/glicemia.md) usa 0,024 por mg/dL. Cuál de los dos vale es
- *    una decisión del dueño (hallazgo 19).
+ * 2026-12-09, hallazgo 21), salvo el factor del sodio corregido:
+ *  - Sodio corregido: factor 2,4 mEq/L por cada 100 mg/dL de glucosa
+ *    (decisión del dueño, 2026-12-11; antes 1,6). Fuente: Hillier TA, Abbott
+ *    RD, Barrett EJ. Am J Med 1999;106(4):399-403 [A]. Es el mismo 0,024 por
+ *    mg/dL del contenido (calculadoras/glicemia.md). La relación no es lineal:
+ *    en ese estudio 1,6 calzó hasta 400 mg/dL y cerca de 4,0 sobre 400. La
+ *    base de 100 mg/dL no tiene fuente leída (el resumen no la dice).
+ *    [A]: se leyó solo el resumen.
  *  - Severidad "ADA" por pH y HCO3: sin documento ni año.
  * No embeber el componente en una página mientras eso siga pendiente.
  */
@@ -28,9 +32,10 @@ export const NOMBRES_DKA = {
 export function calcularDka(datos) {
 	const pedir = (/** @type {string[]} */ campos) => reunir(datos, NOMBRES_DKA, campos);
 
-	// Sodio corregido (Katz): Na + 1.6 * ((glucosa - 100) / 100)
+	// Sodio corregido: Na + 2.4 * ((glucosa - 100) / 100).
+	// Factor 2,4 por 100 mg/dL: Hillier TA et al., Am J Med 1999;106:399-403 [A].
 	let r = pedir(['na', 'glucosa']);
-	const naCorr = r.ok ? { estado: 'valor', valor: r.v.na + 1.6 * ((r.v.glucosa - 100) / 100) } : r.salida;
+	const naCorr = r.ok ? { estado: 'valor', valor: r.v.na + 2.4 * ((r.v.glucosa - 100) / 100) } : r.salida;
 
 	// Anion gap: Na - (Cl + HCO3)
 	r = pedir(['na', 'cl', 'hco3']);

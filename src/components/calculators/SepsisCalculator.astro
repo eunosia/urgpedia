@@ -12,6 +12,8 @@
  * fórmula de PAM y, sobre todo, la DOSIS de bolo de cristaloides (30 mL/kg, de
  * referencia Surviving Sepsis) DEBEN ser validados por el mantenedor contra el
  * protocolo local antes de publicar. No asumir que son correctos.
+ * qSOFA: negativo 0-1, positivo 2-3 (Singer 2016; Seymour 2016), ver
+ * sepsis-logic.js.
  *
  * Estados de cada salida (auditoría 2026-12-09, hallazgo 21): "Falta: …" si un
  * dato no está o no es válido, o el valor. Un dato sin ingresar nunca cuenta
@@ -56,9 +58,12 @@ import './calculator.css';
 	</dl>
 
 	<p class="calc-note">
-		Herramienta de apoyo a la decisión, no reemplaza el juicio clínico. qSOFA
-		(Sepsis-3) y dosis de referencia (Surviving Sepsis); verificar contra el
-		protocolo local.
+		Herramienta de apoyo a la decisión, no reemplaza el juicio clínico.
+		qSOFA (Sepsis-3): positivo con 2 o 3 criterios, negativo con 0 o 1
+		(Singer M et al., JAMA 2016; Seymour CW et al., JAMA 2016). La Surviving
+		Sepsis Campaign 2021 recomienda no usar qSOFA como herramienta única de
+		tamizaje de sepsis (Evans L et al., Intensive Care Med 2021). Dosis de
+		bolo de referencia (Surviving Sepsis); verificar contra el protocolo local.
 	</p>
 </div>
 
@@ -100,7 +105,7 @@ import './calculator.css';
 				peso: leerDato(field('peso')?.value, { mayorQueCero: true }),
 			});
 			pintar('pam', r.pam, (s) => `${fmt(s.valor)} mmHg`);
-			pintar('qsofa', r.qsofa, (s) => String(s.valor));
+			pintar('qsofa', r.qsofa, (s) => `${s.valor} · ${s.categoria[0].toUpperCase() + s.categoria.slice(1)}`);
 			pintar('bolo', r.bolo, (s) => `${fmt(s.valor, 0)} mL`);
 		}
 
